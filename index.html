@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f8ff">
+<title>One Click AI 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8ff;color:#202c46;font-family:Arial,sans-serif}
+header{height:70px;background:white;border-bottom:1px solid #e4eaf5;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:4}
+.logo{font-size:20px;font-weight:900;color:#3972e8}
+button{border:0;border-radius:12px;padding:12px 16px;background:#416fe8;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.layout{display:flex;min-height:calc(100vh - 70px)}
+aside{width:205px;background:white;border-right:1px solid #e4eaf5;padding:15px 10px}
+.nav{display:block;width:100%;text-align:left;background:white;color:#52617b;margin:5px 0}
+.nav.active,.nav:hover{background:#edf2ff;color:#3268df}
+main{width:100%;max-width:1050px;margin:auto;padding:22px}
+h1{font-size:27px}
+.muted{color:#7d8aa1}
+.panel{background:white;border:1px solid #e5eaf4;border-radius:18px;padding:19px;margin:16px 0;box-shadow:0 5px 20px #253d6808}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.tile{background:white;border:1px solid #e5eaf4;border-radius:16px;padding:18px;text-align:left;color:#25334f;cursor:pointer}
+.tile:hover{border-color:#7192ed}
+.hidden{display:none!important}
+#messages{height:300px;overflow:auto;background:#f7f9ff;border-radius:13px;padding:12px}
+.msg{background:#e9efff;border-radius:13px;padding:12px;margin:9px 0;max-width:90%;overflow-wrap:anywhere}
+.me{background:#ddf5eb;margin-left:auto}
+.inputrow{display:flex;gap:8px;margin-top:12px}
+input{min-width:0;flex:1;padding:13px;border:1px solid #dce3ef;border-radius:12px;background:white}
+.robot{font-size:100px;text-align:center;padding:15px}
+.center{text-align:center}
+.modal{display:none;position:fixed;inset:0;background:#17244088;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modalbox{background:white;border-radius:20px;padding:22px;width:100%;max-width:400px}
+.secondary{background:#eaf0ff;color:#3265d8}
+.status{font-size:13px;color:#6c7d99}
+footer{text-align:center;color:#8995a9;padding:25px}
+img.preview{max-width:100%;max-height:260px;border-radius:12px}
+@media(max-width:650px){
+.layout{display:block}
+aside{width:100%;display:flex;overflow-x:auto;padding:7px}
+.nav{width:auto;white-space:nowrap}
+main{padding:14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">⚡ ONE CLICK AI</div>
+ <button onclick="openPlans()">♛ Plans</button>
+</header>
+
+<div class="layout">
+<aside>
+ <button class="nav active" data-page="Home" onclick="go('Home')">🏠 Home</button>
+ <button class="nav" data-page="Chat" onclick="go('Chat')">💬 AI Chat</button>
+ <button class="nav" data-page="Krish" onclick="go('Krish')">🤖 Krish</button>
+ <button class="nav" data-page="Learning" onclick="go('Learning')">🧠 Deep Learning</button>
+ <button class="nav" data-page="Photo" onclick="go('Photo')">🖼️ Photo Tools</button>
+ <button class="nav" data-page="Video" onclick="go('Video')">🎬 Video Tools</button>
+ <button class="nav" data-page="Files" onclick="go('Files')">📁 Files</button>
+ <button class="nav" data-page="Settings" onclick="go('Settings')">⚙️ Settings</button>
+</aside>
+
+<main>
+
+<section id="Home">
+ <h1>Welcome to One Click AI 👋</h1>
+ <p class="muted">Your intelligent workspace.</p>
+ <div class="panel">
+  <h2>Meet Krish</h2>
+  <div class="robot">🤖</div>
+  <p class="center">Your voice assistant is ready.</p>
+  <div class="center">
+   <button onclick="go('Krish')">Open Krish</button>
+  </div>
+ </div>
+ <h2>Explore your workspace</h2>
+ <div class="grid">
+  <button class="tile" onclick="go('Chat')">💬<h3>AI Chat</h3><small>Ask questions</small></button>
+  <button class="tile" onclick="go('Learning')">🧠<h3>Deep Learning</h3><small>Explore AI</small></button>
+  <button class="tile" onclick="go('Photo')">🖼️<h3>Photo Tools</h3><small>Image workspace</small></button>
+  <button class="tile" onclick="go('Files')">📁<h3>File Manager</h3><small>Select files</small></button>
+ </div>
+</section>
+
+<section id="Chat" class="hidden">
+ <h1>AI Chat 💬</h1>
+ <p class="muted">Your conversation workspace.</p>
+ <div class="panel">
+  <div id="messages">
+   <div class="msg">Hello! I am One Click AI. Connect the AI brain to enable intelligent answers.</div>
+  </div>
+  <div class="inputrow">
+   <input id="question" placeholder="Write your question..." onkeydown="if(event.key==='Enter')sendMessage()">
+   <button onclick="sendMessage()">Send</button>
+  </div>
+  <p class="status">Demo mode: real AI connection is not yet enabled.</p>
+ </div>
+</section>
+
+<section id="Krish" class="hidden">
+ <div class="panel center">
+  <h1>KRISH AI 🤖</h1>
+  <div class="robot">🤖</div>
+  <h2>Your Voice Assistant</h2>
+  <p id="krishStatus" class="status">Microphone is OFF</p>
+  <button id="voiceButton" onclick="startKrish()">🎙️ Activate Krish</button>
+  <button class="secondary" onclick="stopKrish()">Stop</button>
+  <p class="muted">Say "Click" followed by a command.</p>
+  <p>Example: "Click open chat"</p>
+  <p>Example: "Click open files"</p>
+  <p>Example: "Click open deep learning"</p>
+ </div>
+</section>
+
+<section id="Learning" class="hidden">
+ <h1>Deep Learning 🧠</h1>
+ <div class="grid">
+  <button class="tile" onclick="learn('Neural Networks')">🧠<h3>Neural Networks</h3></button>
+  <button class="tile" onclick="learn('Machine Learning')">⚙️<h3>Machine Learning</h3></button>
+  <button class="tile" onclick="learn('AI Basics')">📚<h3>AI Basics</h3></button>
+ </div>
+ <div class="panel" id="learningResult">Choose a learning topic.</div>
+</section>
+
+<section id="Photo" class="hidden">
+ <h1>Photo Tools 🖼️</h1>
+ <div class="panel">
+  <p>Select an image to preview it.</p>
+  <input type="file" accept="image/*" onchange="previewImage(this)">
+  <p><img id="photoPreview" class="preview"></p>
+  <button class="secondary" onclick="clearPhoto()">Clear preview</button>
+ </div>
+</section>
+
+<section id="Video" class="hidden">
+ <h1>Video Tools 🎬</h1>
+ <div class="panel">
+  <p>Select a video to preview it.</p>
+  <input type="file" accept="video/*" onchange="previewVideo(this)">
+  <video id="videoPreview" controls style="width:100%;margin-top:15px;display:none"></video>
+  <p class="muted">Advanced editing tools will be connected in a later release.</p>
+ </div>
+</section>
+
+<section id="Files" class="hidden">
+ <h1>File Manager 📁</h1>
+ <div class="panel">
+  <p>Select files you want to view.</p>
+  <input type="file" multiple onchange="showFiles(this)">
+  <div id="fileList"></div>
+  <p class="muted">This version does not upload files to a server.</p>
+ </div>
+</section>
+
+<section id="Settings" class="hidden">
+ <h1>Settings ⚙️</h1>
+ <div class="panel">
+  <h3>Krish Voice</h3>
+  <p>Microphone permission is requested only when you activate voice control.</p>
+  <button onclick="stopKrish()">Turn voice OFF</button>
+ </div>
+ <div class="panel">
+  <h3>Privacy</h3>
+  <p>Use Stop to end microphone listening. Do not enter passwords or private keys in chat.</p>
+ </div>
+ <div class="panel">
+  <h3>Application</h3>
+  <p>One Click AI 2.0</p>
+  <p>Founder: Satvik Rao</p>
+ </div>
+</section>
+
+<footer>ONE CLICK AI 2.0 · Built by Satvik Rao</footer>
+</main>
+</div>
+
+<div class="modal" id="plans">
+ <div class="modalbox">
+  <button class="secondary" style="float:right" onclick="closePlans()">Close ✕</button>
+  <h2>♛ Subscription</h2>
+  <div class="panel">
+   <h3>Free</h3><h2>₹0</h2>
+   <p>Basic application access.</p>
+  </div>
+  <div class="panel">
+   <h3>Premium</h3><h2>Coming Soon</h2>
+   <p>Advanced features planned.</p>
+  </div>
+  <p class="status">No payment is collected in this demo.</p>
+ </div>
+</div>
+
+<script>
+function go(name){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(name).classList.remove('hidden');
+ document.querySelectorAll('.nav').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===name);
+ });
+}
+
+function openPlans(){
+ document.getElementById('plans').style.display='flex';
+}
+function closePlans(){
+ document.getElementById('plans').style.display='none';
+}
+
+function sendMessage(){
+ const input=document.getElementById('question');
+ const value=input.value.trim();
+ if(!value)return;
+ addMessage(value,'me');
+ addMessage('I received your message. Real AI answers will be enabled after secure AI backend integration.','');
+ input.value='';
+}
+
+function addMessage(text,cls){
+ const box=document.getElementById('messages');
+ const div=document.createElement('div');
+ div.className='msg '+cls;
+ div.textContent=text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+}
+
+function learn(topic){
+ document.getElementById('learningResult').textContent=
+ topic+' workspace selected. Learning content will be added here.';
+}
+
+let recognition=null;
+let active=false;
+let restartTimer=null;
+
+function sayKrish(text){
+ if(!('speechSynthesis' in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang='en-IN';
+ speechSynthesis.speak(u);
+}
+
+function startKrish(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  alert('Voice recognition is unavailable in this browser. Try supported Chrome.');
+  return;
+ }
+ if(active)return;
+
+ active=true;
+ document.getElementById('krishStatus').textContent='Listening for Click...';
+ document.getElementById('voiceButton').textContent='🟢 Krish Active';
+
+ recognition=new SR();
+ recognition.lang='en-IN';
+ recognition.continuous=true;
+ recognition.interimResults=false;
+
+ recognition.onresult=function(event){
+  const text=event.results[event.results.length-1][0].transcript.toLowerCase().trim();
+  document.getElementById('krishStatus').textContent='Heard: '+text;
+
+  if(text.includes('stop listening')||text.includes('stop krish')){
+   stopKrish();
+   return;
+  }
+
+  const index=text.indexOf('click');
+  if(index===-1)return;
+
+  const command=text.slice(index+5).trim();
+  if(!command){
+   sayKrish('Yes, I am listening.');
+   document.getElementById('krishStatus').textContent='Click detected. Listening for command.';
+   return;
+  }
+  handleCommand(command);
+ };
+
+ recognition.onerror=function(event){
+  document.getElementById('krishStatus').textContent='Voice status: '+event.error;
+ };
+
+ recognition.onend=function(){
+  if(active){
+   clearTimeout(restartTimer);
+   restartTimer=setTimeout(()=>{
+    if(active){
+     try{recognition.start()}catch(e){}
+    }
+   },700);
+  }
+ };
+
+ try{
+  recognition.start();
+ }catch(e){
+  active=false;
+  document.getElementById('krishStatus').textContent='Could not start. Try again.';
+ }
+}
+
+function stopKrish(){
+ active=false;
+ clearTimeout(restartTimer);
+ if(recognition){
+  try{recognition.stop()}catch(e){}
+ }
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+ document.getElementById('krishStatus').textContent='Microphone is OFF';
+ document.getElementById('voiceButton').textContent='🎙️ Activate Krish';
+}
+
+function handleCommand(command){
+ if(command.includes('open chat')){
+  go('Chat');sayKrish('Opening chat');
+ }else if(command.includes('open avatar')||command.includes('open krish')){
+  go('Krish');sayKrish('I am here');
+ }else if(command.includes('deep learning')){
+  go('Learning');sayKrish('Opening deep learning');
+ }else if(command.includes('photo')){
+  go('Photo');sayKrish('Opening photo tools');
+ }else if(command.includes('video')){
+  go('Video');sayKrish('Opening video tools');
+ }else if(command.includes('file')){
+  go('Files');sayKrish('Opening files');
+ }else if(command.includes('home')){
+  go('Home');sayKrish('Opening home');
+ }else{
+  sayKrish('Sorry, I do not know that command yet.');
+ }
+}
+
+function previewImage(input){
+ const file=input.files[0];
+ if(file){
+  document.getElementById('photoPreview').src=URL.createObjectURL(file);
+ }
+}
+function clearPhoto(){
+ document.getElementById('photoPreview').src='';
+}
+function previewVideo(input){
+ const file=input.files[0];
+ const video=document.getElementById('videoPreview');
+ if(file){
+  video.src=URL.createObjectURL(file);
+  video.style.display='block';
+ }
+}
+function showFiles(input){
+ const box=document.getElementById('fileList');
+ box.textContent='';
+ Array.from(input.files).forEach(file=>{
+  const p=document.createElement('p');
+  p.textContent='📄 '+file.name;
+  box.appendChild(p);
+ });
+}
+</script>
+</body>
+</html>
