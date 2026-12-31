@@ -24,8 +24,8 @@ h1{font-size:27px}
 .tile{background:white;border:1px solid #e5eaf4;border-radius:16px;padding:18px;text-align:left;color:#25334f;cursor:pointer}
 .tile:hover{border-color:#7192ed}
 .hidden{display:none!important}
-#messages{height:300px;overflow:auto;background:#f7f9ff;border-radius:13px;padding:12px}
-.msg{background:#e9efff;border-radius:13px;padding:12px;margin:9px 0;max-width:90%;overflow-wrap:anywhere}
+#messages{height:360px;overflow:auto;background:#f7f9ff;border-radius:13px;padding:12px}
+.msg{background:#e9efff;border-radius:13px;padding:12px;margin:9px 0;max-width:90%;overflow-wrap:anywhere;white-space:pre-wrap}
 .me{background:#ddf5eb;margin-left:auto}
 .inputrow{display:flex;gap:8px;margin-top:12px}
 input{min-width:0;flex:1;padding:13px;border:1px solid #dce3ef;border-radius:12px;background:white}
@@ -65,7 +65,6 @@ main{padding:14px}
 </aside>
 
 <main>
-
 <section id="Home">
  <h1>Welcome to One Click AI 👋</h1>
  <p class="muted">Your intelligent workspace.</p>
@@ -73,9 +72,7 @@ main{padding:14px}
   <h2>Meet Krish</h2>
   <div class="robot">🤖</div>
   <p class="center">Your voice assistant is ready.</p>
-  <div class="center">
-   <button onclick="go('Krish')">Open Krish</button>
-  </div>
+  <div class="center"><button onclick="go('Krish')">Open Krish</button></div>
  </div>
  <h2>Explore your workspace</h2>
  <div class="grid">
@@ -88,16 +85,16 @@ main{padding:14px}
 
 <section id="Chat" class="hidden">
  <h1>AI Chat 💬</h1>
- <p class="muted">Your conversation workspace.</p>
+ <p class="muted">Talk to the One Click AI brain.</p>
  <div class="panel">
   <div id="messages">
-   <div class="msg">Hello! I am One Click AI. Connect the AI brain to enable intelligent answers.</div>
+   <div class="msg">Hello! I am One Click AI. Ask me anything.</div>
   </div>
   <div class="inputrow">
    <input id="question" placeholder="Write your question..." onkeydown="if(event.key==='Enter')sendMessage()">
-   <button onclick="sendMessage()">Send</button>
+   <button id="sendButton" onclick="sendMessage()">Send</button>
   </div>
-  <p class="status">Demo mode: real AI connection is not yet enabled.</p>
+  <p id="chatStatus" class="status">AI backend connection ready.</p>
  </div>
 </section>
 
@@ -142,7 +139,7 @@ main{padding:14px}
   <p>Select a video to preview it.</p>
   <input type="file" accept="video/*" onchange="previewVideo(this)">
   <video id="videoPreview" controls style="width:100%;margin-top:15px;display:none"></video>
-  <p class="muted">Advanced editing tools will be connected in a later release.</p>
+  <p class="muted">Advanced editing tools are not yet available.</p>
  </div>
 </section>
 
@@ -152,7 +149,7 @@ main{padding:14px}
   <p>Select files you want to view.</p>
   <input type="file" multiple onchange="showFiles(this)">
   <div id="fileList"></div>
-  <p class="muted">This version does not upload files to a server.</p>
+  <p class="muted">Files stay on your device in this version.</p>
  </div>
 </section>
 
@@ -165,7 +162,7 @@ main{padding:14px}
  </div>
  <div class="panel">
   <h3>Privacy</h3>
-  <p>Use Stop to end microphone listening. Do not enter passwords or private keys in chat.</p>
+  <p>Use Stop to end microphone listening. Never enter passwords or private keys in chat.</p>
  </div>
  <div class="panel">
   <h3>Application</h3>
@@ -182,19 +179,15 @@ main{padding:14px}
  <div class="modalbox">
   <button class="secondary" style="float:right" onclick="closePlans()">Close ✕</button>
   <h2>♛ Subscription</h2>
-  <div class="panel">
-   <h3>Free</h3><h2>₹0</h2>
-   <p>Basic application access.</p>
-  </div>
-  <div class="panel">
-   <h3>Premium</h3><h2>Coming Soon</h2>
-   <p>Advanced features planned.</p>
-  </div>
-  <p class="status">No payment is collected in this demo.</p>
+  <div class="panel"><h3>Free</h3><h2>₹0</h2><p>Basic application access.</p></div>
+  <div class="panel"><h3>Premium</h3><h2>Coming Soon</h2><p>Advanced features planned.</p></div>
+  <p class="status">No payment is collected.</p>
  </div>
 </div>
 
 <script>
+const API_URL = "https://one-click-ai-2-0-api.onrender.com/api/chat";
+
 function go(name){
  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
  document.getElementById(name).classList.remove('hidden');
@@ -210,15 +203,6 @@ function closePlans(){
  document.getElementById('plans').style.display='none';
 }
 
-function sendMessage(){
- const input=document.getElementById('question');
- const value=input.value.trim();
- if(!value)return;
- addMessage(value,'me');
- addMessage('I received your message. Real AI answers will be enabled after secure AI backend integration.','');
- input.value='';
-}
-
 function addMessage(text,cls){
  const box=document.getElementById('messages');
  const div=document.createElement('div');
@@ -226,11 +210,57 @@ function addMessage(text,cls){
  div.textContent=text;
  box.appendChild(div);
  box.scrollTop=box.scrollHeight;
+ return div;
+}
+
+async function sendMessage(){
+ const input=document.getElementById('question');
+ const button=document.getElementById('sendButton');
+ const status=document.getElementById('chatStatus');
+ const value=input.value.trim();
+
+ if(!value)return;
+
+ addMessage(value,'me');
+ input.value='';
+ input.disabled=true;
+ button.disabled=true;
+ status.textContent='One Click AI is thinking...';
+
+ const thinking=addMessage('Thinking...','');
+
+ try{
+  const response=await fetch(API_URL,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:value})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || 'AI request failed');
+  }
+
+  if(!data.reply){
+   throw new Error('The AI returned an empty response.');
+  }
+
+  thinking.textContent=data.reply;
+  status.textContent='Connected to One Click AI.';
+ }catch(error){
+  thinking.textContent='Connection error: '+error.message;
+  status.textContent='AI connection needs attention.';
+ }finally{
+  input.disabled=false;
+  button.disabled=false;
+  input.focus();
+ }
 }
 
 function learn(topic){
  document.getElementById('learningResult').textContent=
- topic+' workspace selected. Learning content will be added here.';
+ topic+' workspace selected. Full learning tools are not connected yet.';
 }
 
 let recognition=null;
@@ -252,7 +282,6 @@ function startKrish(){
   return;
  }
  if(active)return;
-
  active=true;
  document.getElementById('krishStatus').textContent='Listening for Click...';
  document.getElementById('voiceButton').textContent='🟢 Krish Active';
@@ -277,7 +306,6 @@ function startKrish(){
   const command=text.slice(index+5).trim();
   if(!command){
    sayKrish('Yes, I am listening.');
-   document.getElementById('krishStatus').textContent='Click detected. Listening for command.';
    return;
   }
   handleCommand(command);
@@ -298,9 +326,8 @@ function startKrish(){
   }
  };
 
- try{
-  recognition.start();
- }catch(e){
+ try{recognition.start();}
+ catch(e){
   active=false;
   document.getElementById('krishStatus').textContent='Could not start. Try again.';
  }
@@ -365,4 +392,4 @@ function showFiles(input){
 }
 </script>
 </body>
-</html>   
+</html>
